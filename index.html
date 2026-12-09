@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ohm Lab | 옴의 법칙 계산기</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f0f4f8;color:#18263a;font:16px/1.6 system-ui,sans-serif}main{max-width:620px;margin:7vh auto;padding:22px}header{margin-bottom:24px}h1{font-size:34px;letter-spacing:-1px;margin:4px 0}p{margin:6px 0;color:#52647a}.tag{font-size:12px;letter-spacing:2px;font-weight:700;color:#08756b}.panel{background:white;border:1px solid #dce4ec;border-radius:20px;padding:25px;box-shadow:0 8px 30px #20324a0c}label{display:block;margin:14px 0 5px;font-weight:600}select,input,button{font:inherit;width:100%;padding:12px;border:1px solid #c5d1df;border-radius:9px;background:white;color:inherit}button{margin-top:20px;border:0;background:#08756b;color:white;font-weight:700;cursor:pointer}button:hover{background:#065b53}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #75c8bf;outline-offset:2px}.result{margin-top:20px;padding:17px;background:#e9f6f3;border-radius:12px}.result strong{display:block;font-size:27px;color:#075e56;overflow-wrap:anywhere}.formula{font-size:14px;color:#52647a}footer{text-align:center;font-size:13px;color:#52647a;margin:20px 0}</style>
+</head>
+<body><main><header><div class="tag">OHM LAB · CIRCUIT BASICS</div><h1>옴의 법칙 계산기</h1><p>두 가지 값을 입력하여 전압, 전류, 저항의 관계를 확인해 보세요.</p></header>
+<section class="panel"><form id="calc"><label for="mode">계산할 값</label><select id="mode"><option value="v">전압 (V)</option><option value="i">전류 (A)</option><option value="r">저항 (Ω)</option></select><label for="a" id="la"></label><input id="a" type="number" step="any" min="0" required><label for="b" id="lb"></label><input id="b" type="number" step="any" min="0" required><button type="submit">계산하기</button></form><div class="result" aria-live="polite"><span class="formula" id="formula"></span><strong id="answer">값을 입력하세요.</strong><p id="power"></p></div></section><footer>이상적인 저항 회로를 가정한 학습용 시뮬레이션입니다.</footer></main>
+<script>
+const $=id=>document.getElementById(id);
+const modes={v:{a:'전류 (A)',b:'저항 (Ω)',f:'V = I × R',u:'V'},i:{a:'전압 (V)',b:'저항 (Ω)',f:'I = V ÷ R',u:'A'},r:{a:'전압 (V)',b:'전류 (A)',f:'R = V ÷ I',u:'Ω'}};
+function reset(){const m=modes[$('mode').value];$('la').textContent=m.a;$('lb').textContent=m.b;$('formula').textContent=m.f;$('a').value='';$('b').value='';$('answer').textContent='값을 입력하세요.';$('power').textContent='';}
+function fmt(n){return Number(n.toPrecision(8)).toString();}
+$('mode').addEventListener('change',reset);
+$('calc').addEventListener('submit',e=>{e.preventDefault();const mode=$('mode').value,a=$('a').valueAsNumber,b=$('b').valueAsNumber;$('power').textContent='';if(!Number.isFinite(a)||!Number.isFinite(b)||a<0||b<0||(mode!=='v'&&b===0)){$('answer').textContent='0으로 나눌 수 없습니다. 입력값을 확인하세요.';return;}const n=mode==='v'?a*b:a/b;const p=mode==='v'?n*a:mode==='i'?a*n:a*b;if(!Number.isFinite(n)||!Number.isFinite(p)){$('answer').textContent='계산 범위를 초과했습니다.';return;}$('answer').textContent=fmt(n)+' '+modes[mode].u;$('power').textContent='소비 전력: '+fmt(p)+' W';});
+reset();
+</script></body></html>
